@@ -1,43 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { phoneDigitsSchema } from "@/lib/validators/utils";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
-
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
-
-const rateLimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(5, "1 h"),
-});
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
-    const { success } = await rateLimit.limit(`whatsapp-otp_${ip}`);
+    const ip = await getClientIp(req);
+    const ipLimit = await checkRateLimit("whatsappOtp", `ip:${ip}`);
 
-    if (!success) {
-      return new NextResponse(JSON.stringify({ error: "Demasiados intentos. Intenta más tarde." }), { status: 429 });
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Intenta más tarde." },
+        { status: 429 }
+      );
     }
     const { phone } = await req.json();
 
-    if (!phone) {
-      return new NextResponse(JSON.stringify({ error: "Teléfono requerido" }), { status: 400 });
+    const parsedPhone = phoneDigitsSchema.safeParse(phone);
+    if (!parsedPhone.success) {
+      return NextResponse.json(
+        { error: parsedPhone.error.issues[0]?.message || "Teléfono inválido" },
+        { status: 400 }
+      );
     }
 
-    // Normalizar teléfono
-    const cleanPhone = phone.replace(/\\D/g, "");
+    const cleanPhone = parsedPhone.data;
+
+    const phoneLimit = await checkRateLimit("whatsappOtp", `phone:${cleanPhone}`);
+    if (!phoneLimit.allowed) {
+      return NextResponse.json(
+        { error: "Demasiados intentos para este número. Intenta más tarde." },
+        { status: 429 }
+      );
+    }
 
     const customer = await prisma.customer.findFirst({
-      where: { phone: { endsWith: cleanPhone } },
+      where: { phone: { endsWith: cleanPhone }, isBlocked: false },
     });
 
     if (!customer) {
-      return new NextResponse(JSON.stringify({ error: "Cliente no encontrado" }), { status: 404 });
+      return NextResponse.json({ error: "Cliente no encontrado" }, { status: 404 });
     }
     
     // Generar PIN de 6 dígitos

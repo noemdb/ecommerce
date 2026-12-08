@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { revokeUserSession } from "@/lib/security/session-revocation";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/types/actions";
 
@@ -49,6 +50,7 @@ export async function purgeCustomerAction(customerId: string): Promise<ActionRes
       })
     ]);
 
+    await revokeUserSession(customerId);
     revalidatePath("/admin/clientes");
     
     return { 

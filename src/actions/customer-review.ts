@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireCustomerSession } from "@/lib/rbac";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/types/actions";
 
@@ -14,6 +15,14 @@ export async function addReviewAction(
   
   if (!session?.user) {
     return { success: false, error: "Debes iniciar sesión para reseñar." };
+  }
+
+  const limit = await checkRateLimit("reviewCreate", `customer:${session.user.id}`);
+  if (!limit.allowed) {
+    return {
+      success: false,
+      error: "Has enviado demasiadas reseñas recientemente. Intenta más tarde.",
+    };
   }
 
   try {

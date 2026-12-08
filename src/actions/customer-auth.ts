@@ -5,9 +5,19 @@ import { customerRegisterSchema } from "@/lib/validators/auth";
 import bcrypt from "bcryptjs";
 import { generateVerifyToken } from "@/lib/tokens";
 import { sendCustomerVerifyEmail } from "@/lib/email";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import type { ActionResult } from "@/types/actions";
 
 export async function registerCustomerAction(input: unknown): Promise<ActionResult> {
+  const ip = await getClientIp();
+  const limit = await checkRateLimit("authRegister", `ip:${ip}`);
+  if (!limit.allowed) {
+    return {
+      success: false,
+      error: "Demasiados intentos de registro. Intenta de nuevo más tarde.",
+    };
+  }
+
   const parsed = customerRegisterSchema.safeParse(input);
   
   if (!parsed.success) {

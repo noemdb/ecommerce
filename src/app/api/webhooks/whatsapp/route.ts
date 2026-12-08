@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyWhatsAppSignature } from "@/lib/security/whatsapp-signature";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -9,7 +10,7 @@ export async function GET(req: NextRequest) {
   // Este token debe coincidir con el configurado en Meta For Developers
   const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN;
 
-  if (mode === "subscribe" && token === VERIFY_TOKEN) {
+  if (mode === "subscribe" && VERIFY_TOKEN && token === VERIFY_TOKEN) {
     return new NextResponse(challenge, { status: 200 });
   } else {
     return new NextResponse("Forbidden", { status: 403 });
@@ -18,7 +19,22 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+
+    if (appSecret) {
+      const signature = req.headers.get("x-hub-signature-256");
+      const isValid = verifyWhatsAppSignature(rawBody, signature, appSecret);
+      if (!isValid) {
+        console.warn("[WEBHOOK_INVALID_SIGNATURE] Rejected unsigned or invalid WhatsApp webhook");
+        return new NextResponse("Unauthorized", { status: 401 });
+      }
+    } else if (process.env.NODE_ENV === "production") {
+      console.error("[WHATSAPP_WEBHOOK_CONFIG_ERROR] WHATSAPP_APP_SECRET is not set in production");
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const body = JSON.parse(rawBody);
     
     // Aquí procesamos los acuses de recibo (status) o mensajes entrantes
     if (body.object) {

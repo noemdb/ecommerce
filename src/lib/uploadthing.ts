@@ -1,6 +1,7 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError, UTApi } from "uploadthing/server";
 import { auth } from "@/auth";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { ResourceUploadMetaSchema } from "./lms/schemas/lms.schemas";
 import { prisma } from "./prisma";
 import type { LessonFileType } from "@prisma/client";
@@ -16,40 +17,50 @@ function detectFileType(mimeType: string): LessonFileType {
   return "DOWNLOAD";
 }
 
+async function requireAdminUpload() {
+  const session = await auth();
+  if (!session?.user?.id) throw new UploadThingError("Unauthorized");
+  if (session.user.role !== "ADMIN") throw new UploadThingError("Forbidden");
+  return { userId: session.user.id };
+}
+
 export const ourFileRouter = {
   productImage: f({ image: { maxFileSize: "4MB" } })
-    .middleware(async ({ req }) => {
-      // Aquí puedes agregar validaciones, como verificar autenticación
-      return { uploadedBy: "admin" };
+    .middleware(async () => {
+      const { userId } = await requireAdminUpload();
+      return { uploadedBy: userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Upload complete for userId:", metadata.uploadedBy);
-      console.log("file url", file.ufsUrl);
       return { uploadedBy: metadata.uploadedBy, url: file.ufsUrl };
     }),
 
   receiptImage: f({ image: { maxFileSize: "4MB" } })
-    .middleware(async () => {
-      // Para recibos de pago permitimos invitados, opcionalmente podrías checkear sesión
+    .middleware(async ({ req }) => {
+      // Público: los clientes invitados suben el comprobante durante el checkout (protegido por rate limit)
+      const ip = await getClientIp(req);
+      const limit = await checkRateLimit("receiptUpload", `ip:${ip}`);
+      if (!limit.allowed) {
+        throw new UploadThingError("Too many uploads. Please try again later.");
+      }
       return { uploadedAt: new Date().toISOString() };
     })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Receipt Upload complete:", file.ufsUrl);
+    .onUploadComplete(async ({ file }) => {
       return { url: file.ufsUrl };
     }),
 
   profileImage: f({ image: { maxFileSize: "4MB" } })
     .middleware(async () => {
-      return { uploadedBy: "admin" };
+      const { userId } = await requireAdminUpload();
+      return { uploadedBy: userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Profile image upload complete:", file.ufsUrl);
       return { uploadedBy: metadata.uploadedBy, url: file.ufsUrl };
     }),
 
   siteConfigImage: f({ image: { maxFileSize: "4MB" } })
     .middleware(async () => {
-      return { uploadedBy: "admin" };
+      const { userId } = await requireAdminUpload();
+      return { uploadedBy: userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       return { uploadedBy: metadata.uploadedBy, url: file.ufsUrl };
@@ -57,10 +68,10 @@ export const ourFileRouter = {
 
   resumeFile: f({ pdf: { maxFileSize: "8MB" } })
     .middleware(async () => {
-      return { uploadedBy: "admin" };
+      const { userId } = await requireAdminUpload();
+      return { uploadedBy: userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Resume upload complete:", file.ufsUrl);
       return { uploadedBy: metadata.uploadedBy, url: file.ufsUrl };
     }),
 
@@ -73,15 +84,11 @@ export const ourFileRouter = {
     blob: { maxFileSize: "64MB", maxFileCount: 1 }, // DOWNLOAD
   })
     .input(ResourceUploadMetaSchema)
-    .middleware(async ({ req, input }) => {
-      const session = await auth();
-      if (!session?.user?.id) throw new UploadThingError("Unauthorized");
-      if (session.user.role !== "ADMIN") throw new UploadThingError("Forbidden");
-
-      const meta = input;
+    .middleware(async ({ input }) => {
+      const { userId } = await requireAdminUpload();
 
       // acl: "private" es el flag crítico — ver ADR-005
-      return { userId: session.user.id, ...meta, acl: "private" as const };
+      return { userId, ...input, acl: "private" as const };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       // file.key = fileKey a persistir en LessonResource
@@ -102,10 +109,8 @@ export const ourFileRouter = {
 
   courseThumbnailUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
     .middleware(async () => {
-      const session = await auth();
-      if (!session?.user?.id) throw new UploadThingError("Unauthorized");
-      if (session.user.role !== "ADMIN") throw new UploadThingError("Forbidden");
-      return { userId: session.user.id, acl: "private" as const };
+      const { userId } = await requireAdminUpload();
+      return { userId, acl: "private" as const };
     })
     .onUploadComplete(async ({ file }) => {
       return { fileKey: file.key };

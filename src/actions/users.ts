@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
+import { revokeUserSession } from "@/lib/security/session-revocation";
 import bcrypt from "bcryptjs";
 import type { ActionResult } from "@/types/actions";
 
@@ -79,6 +80,9 @@ export async function updateUser(
       where: { id },
       data: updateData,
     });
+    if (data.isActive === false || data.role) {
+      await revokeUserSession(id);
+    }
     revalidatePath("/admin/usuarios");
     return { success: true, data: undefined };
   } catch (error) {
@@ -102,6 +106,7 @@ export async function deleteUser(id: string): Promise<ActionResult> {
     await prisma.user.delete({
       where: { id },
     });
+    await revokeUserSession(id);
     revalidatePath("/admin/usuarios");
     return { success: true, data: undefined };
   } catch (error) {
