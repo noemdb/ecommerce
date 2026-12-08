@@ -1,12 +1,69 @@
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { ProductDetailView } from "@/components/catalog/ProductDetailView";
 import { ReviewForm } from "@/components/catalog/ReviewForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { getSiteConfig } from "@/lib/site-config/get-site-config";
 import { Link } from "@/i18n/navigation";
 
 interface ProductPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const [product, config] = await Promise.all([
+    prisma.product.findUnique({
+      where: { slug, isActive: true },
+      select: {
+        name: true,
+        description: true,
+        metaTitle: true,
+        metaDescription: true,
+        images: {
+          orderBy: { order: "asc" },
+          select: { url: true, alt: true, isPrimary: true },
+        },
+      },
+    }),
+    getSiteConfig(),
+  ]);
+
+  if (!product) {
+    return { title: `Producto no encontrado — ${config.appName}` };
+  }
+
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  ).replace(/\/$/, "");
+  const primaryImage =
+    product.images.find((i) => i.isPrimary) ?? product.images[0];
+  const title = product.metaTitle || `${product.name} — ${config.appName}`;
+  const description =
+    product.metaDescription || product.description.slice(0, 160);
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `${baseUrl}/${locale}/producto/${slug}`,
+      languages: {
+        es: `${baseUrl}/es/producto/${slug}`,
+        en: `${baseUrl}/en/producto/${slug}`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      ...(primaryImage && {
+        images: [{ url: primaryImage.url, alt: primaryImage.alt || product.name }],
+      }),
+    },
+  };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
@@ -23,6 +80,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       price: true,
       promoPrice: true,
       stock: true,
+      averageRating: true,
+      totalReviews: true,
       categoryId: true,
       sku: true,
       type: true,
@@ -46,8 +105,42 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const effectivePrice =
+    product.promoPrice && product.promoPrice > 0 && product.promoPrice < product.price
+      ? product.promoPrice
+      : product.price;
+  const primaryImg =
+    product.images?.find((i: { isPrimary: boolean }) => i.isPrimary) ??
+    product.images?.[0];
+
+  const productJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": product.type === "SERVICE" ? "Course" : "Product",
+    name: product.name,
+    description: product.description,
+    sku: product.sku,
+    ...(primaryImg && { image: primaryImg.url }),
+    offers: {
+      "@type": "Offer",
+      price: effectivePrice,
+      priceCurrency: "USD",
+      availability:
+        product.type === "SERVICE" || product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    },
+    ...(product.totalReviews > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: product.averageRating,
+        reviewCount: product.totalReviews,
+      },
+    }),
+  };
+
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 lg:px-8">
+      <JsonLd data={productJsonLd} />
       <ProductDetailView product={product} />
 
       {/* Adding ReviewForm separately if it needs specific server-side logic or context */}

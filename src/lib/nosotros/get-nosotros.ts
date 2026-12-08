@@ -3,7 +3,9 @@
 // Usa React cache() para deduplicación por request (mismo patrón que getSiteConfig).
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { Prisma } from "@prisma/client";
 
 // ─── Tipos exportados ──────────────────────────────────────────────────────
@@ -30,11 +32,7 @@ export type KnownSectionSlug =
 
 // ─── Queries ──────────────────────────────────────────────────────────────
 
-/**
- * Retorna el BusinessProfile singleton (id=1).
- * Si no existe, retorna un perfil vacío sin crashear.
- */
-export const getBusinessProfile = cache(
+const fetchBusinessProfileCached = unstable_cache(
   async (): Promise<BusinessProfileData | null> => {
     try {
       return await prisma.businessProfile.findUnique({ where: { id: 1 } });
@@ -42,13 +40,20 @@ export const getBusinessProfile = cache(
       console.warn("⚠️ [getBusinessProfile] Failed:", error instanceof Error ? error.message : error);
       return null;
     }
-  }
+  },
+  ["business-profile-singleton"],
+  { tags: [CACHE_TAGS.NOSOTROS], revalidate: 3600 }
 );
 
 /**
- * Retorna las secciones publicadas con sus campos visibles, ordenadas.
+ * Retorna el BusinessProfile singleton (id=1).
+ * Cacheado entre requests (tag: "nosotros", TTL: 1h) y deduplicado por request.
  */
-export const getPublishedSections = cache(
+export const getBusinessProfile = cache(
+  async (): Promise<BusinessProfileData | null> => fetchBusinessProfileCached()
+);
+
+const fetchPublishedSectionsCached = unstable_cache(
   async (): Promise<SectionWithFields[]> => {
     try {
       return await prisma.profileSection.findMany({
@@ -65,7 +70,16 @@ export const getPublishedSections = cache(
       console.warn("⚠️ [getPublishedSections] Failed:", error instanceof Error ? error.message : error);
       return [];
     }
-  }
+  },
+  ["nosotros-published-sections"],
+  { tags: [CACHE_TAGS.NOSOTROS], revalidate: 3600 }
+);
+
+/**
+ * Retorna las secciones publicadas con sus campos visibles, ordenadas.
+ */
+export const getPublishedSections = cache(
+  async (): Promise<SectionWithFields[]> => fetchPublishedSectionsCached()
 );
 
 /**

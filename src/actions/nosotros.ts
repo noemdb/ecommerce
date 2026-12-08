@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/rbac";
+import { CACHE_TAGS, invalidateCacheTag } from "@/lib/cache-tags";
 import sanitizeHtml from "sanitize-html";
 import type { ProfileFieldType } from "@prisma/client";
 
@@ -20,6 +21,7 @@ function sanitizeIfHtml(type: ProfileFieldType, value: string): string {
 }
 
 function revalidateNosotros() {
+  invalidateCacheTag(CACHE_TAGS.NOSOTROS);
   revalidatePath("/nosotros");
   revalidatePath("/admin/nosotros");
 }

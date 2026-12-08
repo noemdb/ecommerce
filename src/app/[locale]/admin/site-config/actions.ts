@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/rbac";
+import { CACHE_TAGS, invalidateCacheTag } from "@/lib/cache-tags";
 import { siteConfigSchema, type SiteConfigActionState } from "@/lib/site-config/site-config-schema";
 
 /**
@@ -140,6 +141,7 @@ export async function updateSiteConfig(
   });
 
   // 5. Revalidate cache so changes appear immediately
+  invalidateCacheTag(CACHE_TAGS.SITE_CONFIG);
   revalidatePath("/", "layout"); // refreshes layout (metadata + CSS vars)
   revalidatePath("/admin/site-config");
 
