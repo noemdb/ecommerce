@@ -15,28 +15,34 @@ export function SocialProofBanner({ totalCustomers, totalProducts, config }: Soc
   };
 
   return (
-    <div className="text-white py-6 md:py-8" style={{ backgroundColor: config.socialProofBgColor || "#2563EB" }}>
+    <div className="text-white py-2 md:py-2.5" style={{ backgroundColor: config.socialProofBgColor || "#2563EB" }}>
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-3 md:grid-cols-3 gap-2 md:gap-6 text-center divide-x divide-white/20">
-          <div className="flex flex-col items-center justify-center p-4">
-            <Users className="w-5 h-5 md:w-8 md:h-8 opacity-80 mb-2 md:mb-3" />
-            <div className="text-xl md:text-3xl font-bold mb-0.5 md:mb-1">{roundNumber(totalCustomers)}+</div>
-            <div className="text-[10px] md:text-sm font-medium text-white/80 uppercase tracking-tighter md:tracking-wider">
-              {config.socialProofCustomerLabel}
+        <div className="grid grid-cols-3 gap-2 text-center divide-x divide-white/20">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-0.5">
+            <Users className="w-4 h-4 opacity-85 shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+              <span className="text-base md:text-lg font-bold leading-tight">{roundNumber(totalCustomers)}+</span>
+              <span className="text-[10px] md:text-xs font-medium text-white/85 uppercase tracking-wider">
+                {config.socialProofCustomerLabel}
+              </span>
             </div>
           </div>
-          <div className="flex flex-col items-center justify-center p-4">
-            <Package className="w-5 h-5 md:w-8 md:h-8 opacity-80 mb-2 md:mb-3" />
-            <div className="text-xl md:text-3xl font-bold mb-0.5 md:mb-1">{roundNumber(totalProducts)}+</div>
-            <div className="text-[10px] md:text-sm font-medium text-white/80 uppercase tracking-tighter md:tracking-wider">
-              {config.socialProofProductLabel}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-0.5">
+            <Package className="w-4 h-4 opacity-85 shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+              <span className="text-base md:text-lg font-bold leading-tight">{roundNumber(totalProducts)}+</span>
+              <span className="text-[10px] md:text-xs font-medium text-white/85 uppercase tracking-wider">
+                {config.socialProofProductLabel}
+              </span>
             </div>
           </div>
-          <div className="flex flex-col items-center justify-center p-4">
-            <ShieldCheck className="w-5 h-5 md:w-8 md:h-8 opacity-80 mb-2 md:mb-3" />
-            <div className="text-xl md:text-3xl font-bold mb-0.5 md:mb-1">{config.socialProofThirdStatValue}</div>
-            <div className="text-[10px] md:text-sm font-medium text-white/80 uppercase tracking-tighter md:tracking-wider">
-              {config.socialProofThirdStatLabel}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-0.5">
+            <ShieldCheck className="w-4 h-4 opacity-85 shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+              <span className="text-base md:text-lg font-bold leading-tight">{config.socialProofThirdStatValue}</span>
+              <span className="text-[10px] md:text-xs font-medium text-white/85 uppercase tracking-wider">
+                {config.socialProofThirdStatLabel}
+              </span>
             </div>
           </div>
         </div>

@@ -140,7 +140,7 @@ export default async function HomePage({
         <SocialProofBanner totalCustomers={totalCustomers} totalProducts={totalProductsCount} config={config} />
       )}
 
-      <div className="flex flex-col gap-8 md:gap-16">
+      <div className="flex flex-col gap-0">
         {config.showFeaturedBestSellers && (
           <FeaturedSection title={config.featuredBestSellersTitle} subtitle={config.featuredBestSellersSubtitle} products={bestSellers as any} />
         )}
@@ -159,10 +159,10 @@ export default async function HomePage({
         )}
 
         {config.showCatalogSection && (
-          <section id="catalogo" className="container mx-auto px-4 pt-4 pb-8 md:pt-8 md:pb-16">
-            <div className="mb-8 md:mb-12">
-              <h2 className="text-3xl font-bold tracking-tight mb-2">{config.catalogTitle}</h2>
-              <p className="text-neutral-500 dark:text-neutral-400">{config.catalogSubtitle}</p>
+          <section id="catalogo" className="container mx-auto px-4 pt-3 pb-5 md:pt-4 md:pb-6">
+            <div className="mb-2.5 md:mb-3">
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight mb-0.5">{config.catalogTitle}</h2>
+              <p className="text-xs md:text-sm text-neutral-500 dark:text-neutral-400">{config.catalogSubtitle}</p>
             </div>
             {config.catalogShowFilters && (
               <CatalogFilters categories={categories} currentFilters={filters} />

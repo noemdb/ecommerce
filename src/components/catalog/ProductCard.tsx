@@ -140,7 +140,7 @@ export function ProductCard({ product, badge, accentIndex }: ProductCardProps) {
       </div>
 
       {/* IMAGE */}
-      <Link href={`/producto/${product.slug}`} className="relative aspect-[4/5] overflow-hidden group/img">
+      <Link href={`/producto/${product.slug}`} className="relative aspect-[4/3] overflow-hidden group/img">
         <div className="absolute inset-0 z-0 bg-neutral-100 dark:bg-neutral-950" />
 
         {/* spotlight — siempre detrás de la imagen (z-[1] < z-10 del wrapper) */}
@@ -152,7 +152,7 @@ export function ProductCard({ product, badge, accentIndex }: ProductCardProps) {
         />
 
         {/* wrapper de imágenes — siempre encima del spotlight */}
-        <div className="relative z-10 w-full h-full flex items-center justify-center p-6">
+        <div className="relative z-10 w-full h-full flex items-center justify-center p-2.5">
 
           {/* imagen principal */}
           {product.images?.[0] ? (
@@ -202,17 +202,17 @@ export function ProductCard({ product, badge, accentIndex }: ProductCardProps) {
       </Link>
 
       {/* CONTENT */}
-      <div className="p-5 flex flex-col flex-1 bg-white dark:bg-neutral-950 relative z-10">
+      <div className="p-2.5 flex flex-col flex-1 bg-white dark:bg-neutral-950 relative z-10">
 
-        <h3 className="font-medium text-sm line-clamp-2 mb-2 text-neutral-800 dark:text-neutral-100 group-hover:text-neutral-900 dark:group-hover:text-white">
+        <h3 className="font-medium text-xs md:text-sm line-clamp-2 mb-1 text-neutral-800 dark:text-neutral-100 group-hover:text-neutral-900 dark:group-hover:text-white leading-snug">
           <Link href={`/producto/${product.slug}`}>{product.name}</Link>
         </h3>
 
         {/* RATING */}
         {averageRating > 0 && (
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-1 mb-1">
             <RatingStars rating={averageRating} />
-            <span className="text-xs text-neutral-400">
+            <span className="text-[11px] text-neutral-400">
               ({product.reviews?.length})
             </span>
           </div>
@@ -220,31 +220,31 @@ export function ProductCard({ product, badge, accentIndex }: ProductCardProps) {
 
         {/* URGENCIA */}
         {!isOutOfStock && product.stock <= 5 && (
-          <span className="text-xs text-orange-400 font-semibold mb-2">
+          <span className="text-[11px] text-orange-400 font-semibold mb-1">
             ¡Quedan {product.stock}!
           </span>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="mt-auto pt-1 flex items-end justify-between gap-2">
 
           {/* PRICE */}
           <div className="flex flex-col">
             {product.promoPrice ? (
               <>
-                <span className="text-xs text-neutral-400 dark:text-neutral-500 line-through">
+                <span className="text-[10px] text-neutral-400 dark:text-neutral-500 line-through leading-tight">
                   {formatPrice(product.price)}
                 </span>
 
-                <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                <span className="text-base font-bold text-blue-600 dark:text-blue-400 leading-tight">
                   {formatPrice(product.promoPrice)}
                 </span>
 
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium leading-tight">
                   Ahorras {formatPrice(savings)}
                 </span>
               </>
             ) : (
-              <span className="text-xl font-bold text-neutral-900 dark:text-white">
+              <span className="text-base font-bold text-neutral-900 dark:text-white leading-tight">
                 {formatPrice(product.price)}
               </span>
             )}
@@ -255,8 +255,8 @@ export function ProductCard({ product, badge, accentIndex }: ProductCardProps) {
             onClick={handleAdd}
             disabled={isOutOfStock}
             className={cn(
-              "px-5 py-2.5 rounded-lg font-semibold",
-              "transition-all duration-300 active:scale-95 shadow-lg",
+              "px-3 py-1.5 text-xs rounded-md font-semibold",
+              "transition-all duration-300 active:scale-95 shadow-sm",
               added
                 ? "bg-emerald-500 text-white scale-105 animate-[pulse_0.3s_ease]"
                 : "bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-black dark:hover:bg-neutral-200"

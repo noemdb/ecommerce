@@ -102,7 +102,7 @@ export function CategoryBar({ categories, activeCategoryId }: CategoryBarProps) 
     <div className="sticky top-16 z-40 w-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur border-y border-neutral-200 dark:border-neutral-800 shadow-sm">
       <div className="container mx-auto px-4" ref={containerRef}>
         {/* Desktop View (md and above) */}
-        <div className="hidden md:flex items-center gap-2 py-3 overflow-hidden">
+        <div className="hidden md:flex items-center gap-1.5 py-1.5 overflow-hidden">
           {visibleItems.map((item) => {
             const isActive = item.id === 'todos' ? !activeCategoryId : activeCategoryId === item.id;
             const href = item.id === 'todos' ? '/#catalogo' : `/?categoryId=${item.id}#catalogo`;
@@ -113,7 +113,7 @@ export function CategoryBar({ categories, activeCategoryId }: CategoryBarProps) 
                 href={href}
                 prefetch={false}
                 className={cn(
-                  "px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0",
+                  "px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0",
                   isActive
                     ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-shape"
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
@@ -128,12 +128,12 @@ export function CategoryBar({ categories, activeCategoryId }: CategoryBarProps) 
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
-                  "px-4 py-2 flex items-center gap-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0",
+                  "px-2.5 py-1 flex items-center gap-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0",
                   "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700 outline-none"
                 )}
               >
                 Más
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className="w-3.5 h-3.5" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 overflow-y-auto max-h-[60vh]">
                 {hiddenItems.map((item) => {
@@ -161,7 +161,7 @@ export function CategoryBar({ categories, activeCategoryId }: CategoryBarProps) 
 
         {/* Mobile View (Below md) */}
         <div className="md:hidden flex flex-col">
-          <div className="flex items-center justify-between py-3">
+          <div className="flex items-center justify-between py-2">
             <span className="font-semibold text-sm text-neutral-900 dark:text-white flex items-center">
               {t("explore")}
               {activeCategory && (

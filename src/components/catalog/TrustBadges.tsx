@@ -43,28 +43,28 @@ export function TrustBadges({ config }: TrustBadgesProps) {
   ];
 
   return (
-    <section className="py-12 md:py-24 bg-neutral-50 dark:bg-neutral-900/50">
+    <section className="py-4 md:py-5 bg-neutral-50 dark:bg-neutral-900/50">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
           {badges.map((badge, index) => (
             <DialogPrimitive.Root key={index}>
               <DialogPrimitive.Trigger asChild>
                 <div 
                   role="button" 
                   tabIndex={0} 
-                  className="flex flex-col items-center text-center group cursor-pointer p-6 rounded-2xl hover:bg-white dark:hover:bg-neutral-800/50 transition-all duration-300 hover:shadow-lg dark:hover:shadow-neutral-900/50 hover:-translate-y-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="flex flex-col items-center text-center group cursor-pointer p-2.5 md:p-3 rounded-xl hover:bg-white dark:hover:bg-neutral-800/50 transition-all duration-300 hover:shadow-md dark:hover:shadow-neutral-900/50 hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
-                  <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm mb-5 group-hover:scale-110 transition-transform duration-300", badge.bgColor)}>
-                    <badge.icon className={cn("w-8 h-8", badge.color)} />
+                  <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shadow-sm mb-1.5 group-hover:scale-105 transition-transform duration-300", badge.bgColor)}>
+                    <badge.icon className={cn("w-4 h-4", badge.color)} />
                   </div>
-                  <h3 className="text-lg font-bold mb-2 tracking-tight flex items-center gap-2">
+                  <h3 className="text-xs md:text-sm font-bold mb-0.5 tracking-tight flex items-center gap-1">
                     {badge.title}
                   </h3>
-                  <p className="text-sm text-neutral-500 dark:text-neutral-400 max-w-[200px] leading-relaxed line-clamp-2">
+                  <p className="text-[11px] md:text-xs text-neutral-500 dark:text-neutral-400 max-w-[190px] leading-snug line-clamp-2">
                     {badge.description}
                   </p>
-                  <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-4 flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0">
-                    Saber más <ChevronRight className="w-3 h-3 ml-1" />
+                  <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-1 flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-1 group-hover:translate-y-0">
+                    Saber más <ChevronRight className="w-3 h-3 ml-0.5" />
                   </p>
                 </div>
               </DialogPrimitive.Trigger>

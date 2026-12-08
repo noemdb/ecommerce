@@ -29,13 +29,13 @@ export function ProductGrid({ products, total, page, pageSize, showPagination = 
 
   if (products.length === 0) {
     return (
-      <div className="py-20 text-center">
-        <h3 className="text-xl font-medium text-neutral-600 dark:text-neutral-400">
+      <div className="py-10 text-center">
+        <h3 className="text-lg font-medium text-neutral-600 dark:text-neutral-400">
           No se encontraron productos con los filtros seleccionados
         </h3>
         <Link
           href="/#catalogo"
-          className="inline-block mt-4 text-blue-600 hover:underline"
+          className="inline-block mt-3 text-sm text-blue-600 hover:underline"
         >
           Limpiar filtros
         </Link>
@@ -46,7 +46,7 @@ export function ProductGrid({ products, total, page, pageSize, showPagination = 
   return (
     <div>
       {/* Grid */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] justify-center gap-4 md:gap-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] justify-center gap-2.5 md:gap-3">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -54,7 +54,7 @@ export function ProductGrid({ products, total, page, pageSize, showPagination = 
 
       {/* Pagination */}
       {showPagination && totalPages > 1 && (
-        <div className="mt-12 flex justify-center gap-2">
+        <div className="mt-4 flex justify-center gap-1.5">
           {page > 1 && (
             <Link
               href={`?page=${page - 1}`}
