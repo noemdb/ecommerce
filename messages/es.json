@@ -51,5 +51,67 @@
   },
   "CategoryBar": {
     "explore": "Explorar Categorías"
+  },
+  "Common": {
+    "loading": "Cargando...",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "back": "Volver",
+    "error_generic": "Ocurrió un error inesperado",
+    "view_all": "Ver todo"
+  },
+  "Cart": {
+    "title": "Tu Carrito",
+    "empty": "No tienes productos en el carrito",
+    "subtotal": "Subtotal",
+    "checkout_cta": "Ir al Checkout",
+    "remove": "Eliminar",
+    "continue_shopping": "Seguir comprando"
+  },
+  "ProductDetail": {
+    "in_stock": "Disponible",
+    "out_of_stock": "Sin stock",
+    "service_badge": "Servicio / Curso",
+    "quantity": "Cantidad",
+    "add_to_cart": "Agregar al carrito",
+    "sku": "SKU",
+    "description": "Descripción",
+    "reviews_title": "Reseñas de clientes",
+    "no_reviews": "Aún no hay reseñas para este producto"
+  },
+  "Reviews": {
+    "share_title": "Comparte tu opinión",
+    "login_prompt": "Inicia sesión con tu cuenta para dejar una reseña sobre este producto.",
+    "login_cta": "Ir a Iniciar Sesión",
+    "submit": "Enviar reseña",
+    "pending_notice": "Tu reseña será publicada una vez moderada."
+  },
+  "Account": {
+    "dashboard": "Resumen",
+    "orders": "Mis Pedidos",
+    "courses": "Mis Cursos",
+    "profile": "Mi Perfil",
+    "activity": "Bitácora",
+    "risk_zone": "Zona de Riesgo",
+    "logout": "Cerrar sesión"
+  },
+  "Lms": {
+    "my_courses": "Mis Cursos",
+    "no_courses": "Aún no estás matriculado en ningún curso.",
+    "progress": "Progreso: {percent}%",
+    "mark_complete": "Marcar lección como completada",
+    "completed": "Completada",
+    "download_certificate": "Descargar certificado",
+    "protected_resource": "Recurso protegido"
+  },
+  "Footer": {
+    "terms": "Términos y condiciones",
+    "privacy": "Privacidad",
+    "cookies": "Cookies",
+    "shipping": "Envíos",
+    "returns": "Devoluciones",
+    "faq": "Preguntas frecuentes",
+    "contact": "Contacto"
   }
 }

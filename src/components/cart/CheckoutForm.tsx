@@ -52,14 +52,11 @@ export function CheckoutForm({ initialData }: CheckoutFormProps) {
   const onSubmit = async (data: CheckoutInput) => {
     setIsLoading(true);
     try {
-      // Map items to action format
+      // Enviar solo identificadores y cantidades; precios y totales se recalculan en servidor
       const orderItems = items.map((it) => ({
         productId: it.productId,
-        variantId: it.variantId,
+        variantId: it.variantId ?? null,
         quantity: it.quantity,
-        price: it.price,
-        name: it.name,
-        sku: it.sku,
       }));
 
       const result = await createOrderAction(

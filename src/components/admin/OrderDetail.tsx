@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { updateOrderStatusAction } from "@/actions/admin-order";
+import { getAllowedNextStatuses } from "@/lib/orders/order-state-machine";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@prisma/client";
@@ -74,13 +75,6 @@ const STATUS_META: Record<
   RECHAZADA: { label: "Rechazada", color: "text-red-600 bg-red-500/10 border-red-200", icon: XCircle },
 };
 
-const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus[]>> = {
-  PENDIENTE: ["VERIFICANDO", "CANCELADA", "RECHAZADA"],
-  VERIFICANDO: ["CONFIRMADA", "CANCELADA", "RECHAZADA"],
-  CONFIRMADA: ["EN_PROCESO", "CANCELADA", "RECHAZADA"],
-  EN_PROCESO: ["COMPLETADA", "CANCELADA", "RECHAZADA"],
-};
-
 export function OrderDetail({ order }: { order: OrderDetailType }) {
   const [isPending, startTransition] = useTransition();
   const [showStatusMenu, setShowStatusMenu] = useState(false);
@@ -88,7 +82,7 @@ export function OrderDetail({ order }: { order: OrderDetailType }) {
 
   const s = STATUS_META[order.status];
   const Icon = s.icon;
-  const nextStatuses = NEXT_STATUS[order.status] ?? [];
+  const nextStatuses = getAllowedNextStatuses(order.status);
 
   async function changeStatus(newStatus: OrderStatus) {
     setShowStatusMenu(false);

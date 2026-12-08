@@ -51,5 +51,67 @@
   },
   "CategoryBar": {
     "explore": "Explore Categories"
+  },
+  "Common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "back": "Back",
+    "error_generic": "An unexpected error occurred",
+    "view_all": "View all"
+  },
+  "Cart": {
+    "title": "Your Cart",
+    "empty": "Your cart has no items",
+    "subtotal": "Subtotal",
+    "checkout_cta": "Go to Checkout",
+    "remove": "Remove",
+    "continue_shopping": "Continue shopping"
+  },
+  "ProductDetail": {
+    "in_stock": "In Stock",
+    "out_of_stock": "Out of Stock",
+    "service_badge": "Service / Course",
+    "quantity": "Quantity",
+    "add_to_cart": "Add to cart",
+    "sku": "SKU",
+    "description": "Description",
+    "reviews_title": "Customer Reviews",
+    "no_reviews": "No reviews yet for this product"
+  },
+  "Reviews": {
+    "share_title": "Share your feedback",
+    "login_prompt": "Sign in to your account to leave a review for this product.",
+    "login_cta": "Go to Sign In",
+    "submit": "Submit review",
+    "pending_notice": "Your review will be published once moderated."
+  },
+  "Account": {
+    "dashboard": "Overview",
+    "orders": "My Orders",
+    "courses": "My Courses",
+    "profile": "My Profile",
+    "activity": "Activity Log",
+    "risk_zone": "Danger Zone",
+    "logout": "Sign out"
+  },
+  "Lms": {
+    "my_courses": "My Courses",
+    "no_courses": "You are not enrolled in any courses yet.",
+    "progress": "Progress: {percent}%",
+    "mark_complete": "Mark lesson as complete",
+    "completed": "Completed",
+    "download_certificate": "Download certificate",
+    "protected_resource": "Protected resource"
+  },
+  "Footer": {
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookies",
+    "shipping": "Shipping",
+    "returns": "Returns",
+    "faq": "FAQ",
+    "contact": "Contact"
   }
 }
