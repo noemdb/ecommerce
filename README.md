@@ -1,47 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ecommerce Premium + LMS
 
-## 🎨 Componentes del Template (ADR-010)
+Plataforma full-stack de comercio electrónico y aula virtual (LMS) construida con **Next.js 16.2**, **React 19**, **Prisma 5 + Neon PostgreSQL**, **Auth.js v5**, **UploadThing v7**, **Resend**, **Upstash Redis** y **next-intl (`es`/`en`)**.
 
-Este proyecto utiliza un sistema de diseño basado en los siguientes módulos de referencia encontrados en la carpeta `template/`:
+## Documentación del proyecto
+La memoria técnica viva vive en `docs/`:
+- [PROJECT.md](./docs/PROJECT.md) — Alcance, usuarios y propuesta de valor.
+- [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Stack, capas, `src/proxy.ts` y variables de entorno.
+- [DOMAIN.md](./docs/DOMAIN.md) — Lenguaje ubicuo y máquina de estados (`OrderStatus`, `ReviewStatus`).
+- [DATABASE.md](./docs/DATABASE.md) — Esquema Prisma/Neon (25 modelos) y retención PII/GDPR.
+- [API.md](./docs/API.md) — Route Handlers y Server Actions.
+- [SECURITY.md](./docs/SECURITY.md) — Matriz RBAC, rate limiting, headers, HMAC y protección LMS.
+- [CONVENTIONS.md](./docs/CONVENTIONS.md) — Convenciones de código y testing.
+- [DECISIONS.md](./docs/DECISIONS.md) — ADRs (`ADR-001`..`ADR-013`).
+- [RUNBOOK.md](./docs/RUNBOOK.md) — Operación, despliegues, respaldos e incidentes.
+- [TODO.md](./docs/TODO.md) — Estado real por fases.
 
-- **Home**: `home_tasty_daily_platform`
-- **Catálogo**: `catalog_tasty_daily_platform`
-- **Detalle de Producto**: `product_detail_tasty_daily_platform`
-- **Checkout**: `checkout_tasty_daily_platform`
-- **Estilo Visual**: `emerald_noir`
+## Requisitos previos
+- **Node.js** `22.x` o `24.x`
+- Base de datos **Neon PostgreSQL** (`DATABASE_URL` y `DIRECT_URL`)
+- Cuentas/claves de **UploadThing**, **Resend** y (recomendado) **Upstash Redis**
 
-
-## Getting Started
-
-First, run the development server:
+## Instalación local
 
 ```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Configurar variables de entorno
+cp .env.example .env
+# Generar AUTH_SECRET seguro:
+openssl rand -base64 32
+
+# 3. Aplicar migraciones y poblar datos iniciales
+npx prisma migrate dev
+npm run db:seed
+
+# 4. Levantar servidor de desarrollo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrir [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts principales
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | Inicia Next.js en modo desarrollo (Turbopack). |
+| `npm run build` | Ejecuta `prisma generate && prisma migrate deploy && next build`. |
+| `npm run typecheck` | Verificación estricta de TypeScript (`tsc --noEmit`). |
+| `npm run lint` | Ejecuta ESLint 9 sobre `src/`. |
+| `npm test` | Ejecuta la suite unitaria con Vitest. |
+| `npm run check` | Ejecuta `typecheck` + `test`. |
+| `npm run db:seed` | Ejecuta `prisma/seed.ts`. |
+| `npm run db:studio` | Abre Prisma Studio. |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Sistema de diseño (ADR-010)
+Basado en los módulos de referencia en `template/1.0.10/` (`home_tasty_daily_platform`, `catalog_tasty_daily_platform`, `product_detail_tasty_daily_platform`, `checkout_tasty_daily_platform` y estilo `emerald_noir`), personalizables en vivo desde `/admin/site-config`.
